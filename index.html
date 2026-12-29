@@ -167,7 +167,15 @@
         let currentNotes = [];
         let unsubscribeNotes = null;
 
-        const priorityColors = { '3': 'bg-red-500', '2': 'bg-yellow-400', '1': 'bg-green-500' };
+        const priorityColors = { '3': 'bg-red-500', '2': 'bg-yellow-400', '1': 'bg-green-500', '4': 'bg-slate-300' };
+        const prioritySortOrder = { '3': 1, '2': 2, '1': 3, '4': 4 };
+
+        const sortNotes = (notes) => [...notes].sort((a, b) => {
+            const rankA = prioritySortOrder[String(a.priority)] ?? 99;
+            const rankB = prioritySortOrder[String(b.priority)] ?? 99;
+            if (rankA !== rankB) return rankA - rankB;
+            return String(a.text || '').localeCompare(String(b.text || ''), 'de');
+        });
 
         const renderNotesUI = (notes) => {
             notesContainer.innerHTML = ''; 
@@ -192,7 +200,7 @@
         const cachedData = localStorage.getItem('notes_cache');
         if (cachedData) {
             try {
-                currentNotes = JSON.parse(cachedData);
+                currentNotes = sortNotes(JSON.parse(cachedData));
                 appContent.classList.remove("hidden");
                 renderNotesUI(currentNotes);
             } catch (e) { console.error("Cache-Fehler", e); }
@@ -221,7 +229,7 @@
             
             if (unsubscribeNotes) unsubscribeNotes();
             unsubscribeNotes = onSnapshot(q, s => {
-                currentNotes = s.docs.map(d => ({id: d.id, ...d.data()}));
+                currentNotes = sortNotes(s.docs.map(d => ({id: d.id, ...d.data()})));
                 // Punkt 1: Cache aktualisieren
                 localStorage.setItem('notes_cache', JSON.stringify(currentNotes));
                 renderNotesUI(currentNotes);
@@ -248,7 +256,7 @@
             const selectedText = document.getElementById('trainingSelect').value;
             await addDoc(collection(db, `notes/${currentUserId}/userNotes`), {
                 text: `${heute} ${selectedText}`,
-                priority: '1',
+                priority: '4',
                 createdAt: serverTimestamp()
             });
         };
@@ -268,6 +276,7 @@
                                 <option value="1" ${old.priority === '1' ? 'selected' : ''}>Niedrig</option>
                                 <option value="2" ${old.priority === '2' ? 'selected' : ''}>Mittel</option>
                                 <option value="3" ${old.priority === '3' ? 'selected' : ''}>Hoch</option>
+                                <option value="4" ${old.priority === '4' ? 'selected' : ''}>Ohne</option>
                             </select>
                             <button class="save-btn bg-green-600 text-white btn-action shadow-sm active:scale-95">Speichern</button>
                             <button class="delete-btn bg-red-500 text-white btn-action shadow-sm active:scale-95">Löschen</button>
@@ -302,8 +311,10 @@
 
         document.getElementById('exportCsvBtn').onclick = () => {
             if (currentNotes.length === 0) return;
-            let csv = "data:text/csv;charset=utf-8,\uFEFFText,Priorität\n";
-            currentNotes.forEach(n => csv += `"${n.text.replace(/"/g, '""')}",${n.priority}\n`);
+            let csv = "data:text/csv;charset=utf-8,﻿Text,Priorität
+";
+            currentNotes.forEach(n => csv += `"${n.text.replace(/"/g, '""')}",${n.priority}
+`);
             const link = document.createElement("a");
             link.href = encodeURI(csv);
             link.download = "notizen.csv";
