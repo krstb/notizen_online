@@ -311,10 +311,8 @@
 
         document.getElementById('exportCsvBtn').onclick = () => {
             if (currentNotes.length === 0) return;
-            let csv = "data:text/csv;charset=utf-8,﻿Text,Priorität
-";
-            currentNotes.forEach(n => csv += `"${n.text.replace(/"/g, '""')}",${n.priority}
-`);
+            let csv = "data:text/csv;charset=utf-8,\uFEFFText,Priorität\n";
+            currentNotes.forEach(n => csv += `"${n.text.replace(/"/g, '""')}",${n.priority}\n`);
             const link = document.createElement("a");
             link.href = encodeURI(csv);
             link.download = "notizen.csv";
