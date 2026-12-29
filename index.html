@@ -117,6 +117,7 @@
                     </select>
                     <button type="submit" class="bg-cyan-600 text-white btn-action shadow-sm hover:bg-cyan-700 active:scale-95">Hinzufügen</button>
                 </div>
+                <button type="button" id="trainingBtn" class="w-full bg-green-600 text-white btn-action shadow-sm hover:bg-green-700 active:scale-95">+ Training Studio (Heute)</button>
             </form>
     
             <div id="notesContainer" class="space-y-2">
@@ -227,6 +228,20 @@
                 text, priority: document.getElementById('priorityInput').value, createdAt: serverTimestamp()
             });
             noteInput.value = '';
+        };
+
+        document.getElementById('trainingBtn').onclick = async () => {
+            if (!currentUserId) return;
+            const heute = new Date().toLocaleDateString('de-DE', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+            await addDoc(collection(db, `notes/${currentUserId}/userNotes`), {
+                text: `${heute} Training Studio`,
+                priority: '1',
+                createdAt: serverTimestamp()
+            });
         };
 
         notesContainer.onclick = async (e) => {
