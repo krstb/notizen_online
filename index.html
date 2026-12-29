@@ -117,7 +117,13 @@
                     </select>
                     <button type="submit" class="bg-cyan-600 text-white btn-action shadow-sm hover:bg-cyan-700 active:scale-95">Hinzufügen</button>
                 </div>
-                <button type="button" id="trainingBtn" class="w-full bg-green-600 text-white btn-action shadow-sm hover:bg-green-700 active:scale-95">+ Training Studio (Heute)</button>
+                <div class="flex gap-2 items-center">
+                    <select id="trainingSelect" class="flex-1 h-[32px] p-1 rounded-lg border-2 border-slate-200 text-sm bg-white cursor-pointer focus:outline-none">
+                        <option value="Training Studio">Training Studio</option>
+                        <option value="Training Kardio">Training Kardio</option>
+                    </select>
+                    <button type="button" id="trainingBtn" class="bg-green-600 text-white btn-action shadow-sm hover:bg-green-700 active:scale-95">+ Heute</button>
+                </div>
             </form>
     
             <div id="notesContainer" class="space-y-2">
@@ -237,8 +243,9 @@
                 month: '2-digit',
                 year: 'numeric'
             });
+            const selectedText = document.getElementById('trainingSelect').value;
             await addDoc(collection(db, `notes/${currentUserId}/userNotes`), {
-                text: `${heute} Training Studio`,
+                text: `${heute} ${selectedText}`,
                 priority: '1',
                 createdAt: serverTimestamp()
             });
