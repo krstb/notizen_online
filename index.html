@@ -252,14 +252,19 @@
 
         document.getElementById('trainingBtn').onclick = async () => {
             if (!currentUserId) return;
-            const heute = new Date().toLocaleDateString('de-DE', {
+            const now = new Date();
+            const heute = now.toLocaleDateString('de-DE', {
                 day: '2-digit',
                 month: '2-digit',
                 year: 'numeric'
             });
+            const uhrzeit = now.toLocaleTimeString('de-DE', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
             const selectedText = document.getElementById('trainingSelect').value;
             await addDoc(collection(db, `notes/${currentUserId}/userNotes`), {
-                text: `${heute} ${selectedText}`,
+                text: `${heute} ${uhrzeit} ${selectedText}`.trim(),
                 priority: '4',
                 createdAt: serverTimestamp()
             });
